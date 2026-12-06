@@ -42,6 +42,8 @@ Install [`skills/gpt-image-clean`](skills/gpt-image-clean) as an agent skill. Fo
 
 Ask the agent to clean an image, flatten it, or flatten it and then clean it. You can also invoke `$gpt-image-clean` explicitly. The agent inspects the image, uses the included local filter for cleanup, and uses its **built-in image editing tool** when Flatten is requested. The built-in editing tool must actually be available in the agent environment; the repository cannot add it. No separate API key is required by this workflow. If the tool is unavailable, the agent will report that it cannot perform Flatten.
 
+The Flatten workflow was developed with reference to [octopus7/ChatGPT-Images-2](https://github.com/octopus7/ChatGPT-Images-2).
+
 Flatten is generative: it can redraw details or change the composition. The agent keeps the original, saves the flattened intermediate separately, and checks the result. When both steps are requested, it applies the local filter to the flattened intermediate.
 
 ## Use the local filter directly

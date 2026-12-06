@@ -17,6 +17,8 @@ Use the bundled `scripts/gpt_image_clean.py`. It uses edge-aware filtering and s
 
 ## Flatten and combined workflow
 
+The Flatten workflow was developed with reference to [octopus7/ChatGPT-Images-2](https://github.com/octopus7/ChatGPT-Images-2).
+
 When the user asks for Flatten alone or Flatten followed by cleanup, read and follow `references/flatten-noisy-image-backgrounds.md` and `references/prompt-templates.md`. Use the agent's available built-in image editing tool with the source image as the edit target. Follow the tool's own instructions for supplying local images and saving the result. Do not require a separate API key or switch to an API-based fallback. If no built-in image editing tool is available, explain that Flatten cannot be performed in this environment; do not imply it ran.
 
 1. Inspect the input, then perform the reference-based image edit with the exact required detail-level clause. Preserve subject, pose, composition, and transparency. For isolated character sprites, adapt surface simplification to the character only at the user's explicit request, preserve the design, and note any AI-edit drift.
