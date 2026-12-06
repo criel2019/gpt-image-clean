@@ -1,7 +1,7 @@
-"""GPT-image cleanup v4: structure-aligned surface cleanup (numba-parallel).
+"""GPT Image Clean: structure-aligned surface cleanup (numba-parallel).
 
 Why: GPT blotches look like stains because tone variation is NOT aligned with
-any structure (plank seams, panel lines). v4 reorganises it along structure:
+any structure (plank seams, panel lines). The filter reorganises it along structure:
  1. edge-aware denoise (grain off, seams kept)                     --range
  2. smooth ALONG the local structure direction (streamline averaging at 1/2
     scale), stopping at object boundaries -> plank-aligned tones   --length
@@ -9,7 +9,7 @@ any structure (plank seams, panel lines). v4 reorganises it along structure:
     the structure direction so lines survive and grain cancels     --lines
 Speed: per-pixel kernels are compiled with numba and run on CPU cores.
 The first run includes compilation; elapsed time depends on image and machine.
-usage: python gpt_clean_v4.py in.png [more.png ...] out_or_dir
+usage: python gpt_image_clean.py in.png [more.png ...] out_or_dir
 requires: opencv-contrib-python, numpy, numba
 """
 import argparse, os, sys, time
