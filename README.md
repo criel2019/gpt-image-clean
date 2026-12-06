@@ -36,20 +36,17 @@ The same scene is shown as the original, Clean, generative Flatten, and Flatten 
 </tr>
 </table>
 
-## Install
+## Use with an agent
 
-Python 3 and a virtual environment are recommended. Install the local filter's dependencies in your own environment:
+Install [`skills/gpt-image-clean`](skills/gpt-image-clean) as an agent skill. For Codex, copy that directory into `~/.codex/skills/gpt-image-clean`, then start a new session so it can discover the skill. Other agents use their own skill installation locations and may not support the same tools.
 
-```sh
-python -m venv .venv
-# Windows: .venv\Scripts\activate
-# macOS / Linux: source .venv/bin/activate
-python -m pip install -r requirements.txt
-```
+Ask the agent to clean an image, flatten it, or flatten it and then clean it. You can also invoke `$gpt-image-clean` explicitly. The agent inspects the image, uses the included local filter for cleanup, and uses its **built-in image editing tool** when Flatten is requested. The built-in editing tool must actually be available in the agent environment; the repository cannot add it. No separate API key is required by this workflow. If the tool is unavailable, the agent will report that it cannot perform Flatten.
 
-Use **opencv-contrib-python**, which includes `cv2.ximgproc`; the regular `opencv-python` package alone does not. Avoid installing both variants in the same environment. The first run compiles Numba kernels and can take longer.
+Flatten is generative: it can redraw details or change the composition. The agent keeps the original, saves the flattened intermediate separately, and checks the result. When both steps are requested, it applies the local filter to the flattened intermediate.
 
-## Clean: local raster filter
+## Use the local filter directly
+
+Python 3 with `numpy`, `numba`, and `opencv-contrib-python` (including `cv2.ximgproc`) is required. In an environment with those dependencies already available:
 
 ```sh
 python gpt_image_clean.py input.png clean.png
@@ -57,24 +54,11 @@ python gpt_image_clean.py first.png second.png output_directory
 python gpt_image_clean.py input.png clean.png --length 22 --range 20 --lines 1.0
 ```
 
-The filter performs edge-aware denoising and smoothing along local structures, then optionally restores fine lines. Larger `--length` increases smoothing along structure; `--range` controls color range for denoising; `--lines` controls fine-line restoration. The default values are shown by `--help`. The tool is not a generative model and does not remove backgrounds.
+The filter performs edge-aware denoising and smoothing along local structures, then optionally restores fine lines. The defaults are `--length 22`, `--range 20`, and `--lines 1.0`. It is not a generative model and does not remove backgrounds. The first run includes Numba compilation.
 
-The filter accepts 8-bit grayscale, RGB or RGBA raster images; PNG output is recommended. RGBA input retains its alpha channel unchanged in PNG output; RGB colors at transparent edges can still change. Test edge halos against the intended background. Keep an untouched original. Larger images require more memory.
+PNG input can have an alpha channel, which the filter copies unchanged. RGB colors at transparent edges can still change. Keep the original and inspect the result, particularly around transparent edges.
 
-## Optional Flatten: generative image editing
-
-Flatten is a separate API call, not part of the deterministic filter. It needs an OpenAI API key and access to an image-editing model; API usage may incur charges. Install the optional dependency:
-
-```sh
-python -m pip install -r requirements-flatten.txt
-# Set OPENAI_API_KEY in your environment, then:
-python flatten.py input.png flattened.png --preserve "the red flag, shield, stone arch and camera framing"
-python gpt_image_clean.py flattened.png flattened-clean.png
-```
-
-On PowerShell, set the key for the current session with `$env:OPENAI_API_KEY = 'your-key'`. Never commit your key. `--model`, `--size` and `--quality` can be changed; see `python flatten.py --help`. The default model is `gpt-image-2.5-sunburst`. The service determines the generated image size; it may differ from the source. Generative editing can move, remove, add, or redraw details and does **not** guarantee exact alpha, identity, geometry, or composition. The cleanup step preserves the flattened image's dimensions and PNG alpha, not the original's.
-
-The Flatten prompt is included in [`flatten.py`](flatten.py) and can also be used with another image-editing interface. Name the actual scene elements that matter. The API endpoint sends the input image to the service; do not use private material unless you are comfortable doing so. See the [OpenAI image generation guide](https://developers.openai.com/api/docs/guides/image-generation) and [image edits reference](https://developers.openai.com/api/reference/python/resources/images/methods/edit) for model access, supported sizes and current behavior.
+For manual installation in a new environment, `pip install -r requirements.txt` installs the required packages. An agent should check the existing environment and must not install or upgrade dependencies without the user's authorization.
 
 ## License
 
